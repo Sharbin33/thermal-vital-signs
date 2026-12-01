@@ -34,7 +34,9 @@ Open **http://127.0.0.1:5051** in a browser. Stop the server with `Ctrl+C`.
 (On Linux/macOS you can also run the production server: `gunicorn --workers 1 --timeout 300 --bind 127.0.0.1:5051 app:app`.)
 
 ## 3. What to show
-Use only the two synthetic files that come with the repository. They contain no real person.
+**Quickest:** click **Run demo video** or **Run demo image** in the "Try the demo" panel at the top of the page. These run the full analysis on the two synthetic files below, with nothing to upload. The first video run takes up to a minute; after that the result is cached and appears almost instantly.
+
+To demo the upload flow instead, use only the two synthetic files that come with the repository. They contain no real person.
 
 | File | What it is |
 |--|--|

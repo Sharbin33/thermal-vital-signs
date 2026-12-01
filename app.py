@@ -13,6 +13,7 @@ import json
 import os
 import re
 import tempfile
+import threading
 import uuid
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -118,6 +119,57 @@ def analyze_video():
         return jsonify({"error": GENERIC_ERROR}), 500
     finally:
         _remove_quietly(temp_path)
+
+# ---------- One-click demo on the bundled SYNTHETIC files (no real person, nothing uploaded) ----------
+DEMO_VIDEO = os.path.join(BASE_DIR, "sample_thermal_video.mp4")
+DEMO_IMAGE = os.path.join(BASE_DIR, "sample_thermal_image.png")
+DEMO_NOTE = ("Demo on synthetic data (no real person). The respiratory-rate estimate is validated for "
+             "paced breathing only.")
+_demo_cache = {}
+_demo_lock = threading.Lock()
+
+
+def _demo_result(key, compute):
+    """Compute a demo result once and reuse it (fast for visitors, light on the server)."""
+    with _demo_lock:
+        if key not in _demo_cache:
+            _demo_cache[key] = compute()
+        return _demo_cache[key]
+
+
+def _demo_image(debug):
+    result = analyze_single_image(DEMO_IMAGE, debug=debug)
+    if "error" not in result:
+        temp_c = result.get("forehead_temp_c") or result.get("face_neck_temp_c")
+        result["status_flags"] = evaluate_vitals_status(temp_c, None)
+    return result
+
+
+@app.route('/api/demo/video', methods=['GET'])
+def demo_video():
+    """Full video analysis of the bundled synthetic sample video."""
+    debug_flag = request.args.get('debug', 'false').lower() == 'true'
+    try:
+        data = _demo_result(("video", debug_flag),
+                            lambda: analyze_video_file(DEMO_VIDEO, os.path.basename(DEMO_VIDEO), debug_flag))
+        return jsonify(dict(data, demo=True, demo_note=DEMO_NOTE)), 200
+    except Exception:
+        app.logger.exception("demo video failed")
+        return jsonify({"error": GENERIC_ERROR}), 500
+
+
+@app.route('/api/demo/image', methods=['GET'])
+def demo_image():
+    """Still-image analysis of the bundled synthetic sample image."""
+    debug_flag = request.args.get('debug', 'false').lower() == 'true'
+    try:
+        data = _demo_result(("image", debug_flag), lambda: _demo_image(debug_flag))
+        if "error" in data:
+            return jsonify(data), 500
+        return jsonify(dict(data, demo=True, demo_note=DEMO_NOTE)), 200
+    except Exception:
+        app.logger.exception("demo image failed")
+        return jsonify({"error": GENERIC_ERROR}), 500
 
 @app.route('/api/dataset/videos', methods=['GET'])
 def dataset_videos():

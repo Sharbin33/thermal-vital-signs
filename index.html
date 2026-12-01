@@ -286,6 +286,17 @@
             <strong>Research prototype.</strong> Do not upload videos of people without their consent. Uploaded files are processed in temporary storage and deleted after analysis. Not a medical device.
         </div>
 
+        <div id="demoPanel" class="panel" style="margin-bottom:16px;">
+            <h3 style="margin-top:0;">&#9654; Try the demo</h3>
+            <p style="margin:4px 0 12px;">No files needed. Runs the full analysis on the built-in <strong>synthetic</strong> thermal video or image (no real person).</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button id="demoVideoBtn">Run demo video</button>
+                <button id="demoImageBtn">Run demo image</button>
+                <span style="opacity:0.8;">Tick "Show Pipeline Debug View" below first to also see the masks.</span>
+            </div>
+            <p id="demoNote" style="margin:10px 0 0; opacity:0.85;">Demo on synthetic data (no real person). The respiratory-rate estimate is validated for paced breathing only.</p>
+        </div>
+
         <div id="errorBox" class="error-message"></div>
 
         <div class="panel">
@@ -1304,6 +1315,38 @@
             // Debug Panel: one of the sampled frames the video temperatures were averaged over
             renderDebugPanel(isDebug ? videoData.debug_frame : null, videoData.debug_frame && videoData.debug_frame.note);
         }
+
+        // ---------- One-click demo (synthetic sample files on the server; nothing is uploaded) ----------
+        const demoVideoBtn = document.getElementById('demoVideoBtn');
+        const demoImageBtn = document.getElementById('demoImageBtn');
+
+        async function runDemo(kind) {
+            const btn = kind === 'video' ? demoVideoBtn : demoImageBtn;
+            const label = btn.textContent;
+            const isDebug = debugToggle.checked;
+            demoVideoBtn.disabled = demoImageBtn.disabled = true;
+            btn.textContent = kind === 'video' ? 'Analysing demo video (first run can take up to a minute)...' : 'Analysing demo image...';
+            errorBox.style.display = 'none';
+            try {
+                const resp = await fetch(`${API_BASE}/api/demo/${kind}${isDebug ? '?debug=true' : ''}`);
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || 'Demo failed');
+                if (kind === 'video') {
+                    lastRRValue = data.respiratory_rate_bpm || null;
+                    displayVideoOnlyResults(data, isDebug);
+                } else {
+                    displayResults(data, null, isDebug);
+                }
+                document.getElementById('mainResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (err) {
+                showWarning(`Demo Error: ${err.message}`);
+            } finally {
+                btn.textContent = label;
+                demoVideoBtn.disabled = demoImageBtn.disabled = false;
+            }
+        }
+        demoVideoBtn.addEventListener('click', () => runDemo('video'));
+        demoImageBtn.addEventListener('click', () => runDemo('image'));
 
         // ---------- Dataset + ML respiratory panel ----------
         const datasetSelect = document.getElementById('datasetSelect');
