@@ -1,0 +1,61 @@
+\chapter{CONCLUSION AND FUTURE SCOPE} % Main chapter title
+\label{ChapterConclusion} % For referencing the chapter elsewhere, use \ref{ChapterConclusion}
+
+% The report guidelines do not specify a page count for this chapter.
+
+\section{Conclusion}
+
+This project set out to build a working system that reads body temperature and breathing rate from thermal camera footage without touching the subject, and it achieved that goal within the stated scope. The temperature pipeline segments the face from a thermal image using adaptive thresholding and morphological filtering, extracts the forehead and inner canthus regions through contour-aware masking, maps the pixel intensity to skin temperature, and converts that to an estimated oral temperature using a regression fitted on the UCI Infrared Thermography dataset. The respiratory rate pipeline tracks the nasal region across video frames using MediaPipe facial landmarks, builds a breathing waveform, applies a Butterworth bandpass filter, counts peaks, and reports the rate in breaths per minute. Four tree-based machine learning models give a parallel estimate. A rule-based module combines both readings into a status label. A Flask API and a browser dashboard make the whole thing accessible to anyone who can open a web page.
+
+The calibration achieved a mean absolute error of 0.236 degrees Celsius on the UCI dataset, which is within the acceptable range for a screening tool. The signal-based respiratory rate estimation hit below 0.2 BPM error on synthetic test video across seven configurations. The ML ensemble model reached a cross-validated MAE of 1.31 BPM on 32 labelled videos. Face detection succeeded on every one of the 194 thermal images in the project dataset.
+
+The system runs entirely on a standard laptop, requires no internet connection, and stores no patient data externally. It is written in Python using open-source libraries, and every output is labelled with its source and confidence level.
+
+
+\section{Limitations}
+
+The project has several limitations that should be stated clearly.
+
+\begin{enumerate}
+	\item The respiratory rate pipeline has been validated only on synthetic thermal video. No testing has been done on real human thermal video with hand-counted ground truth breathing rates. The synthetic tests prove that the signal processing math is correct, but they say nothing about how well the system will handle head movement, talking, irregular breathing, or low-quality thermal footage.
+
+	\item The temperature calibration equation comes from the UCI dataset, which was collected with a specific camera at a specific distance in a specific room. Using the same coefficients with a different camera or under different conditions will shift the output, potentially by more than a degree. The system has no way to detect this shift.
+
+	\item The R-squared of the calibration is only 0.190, meaning that forehead skin temperature explains less than a fifth of the variation in oral temperature. This is a known physical limitation of single-point thermal screening, not a bug in the code.
+
+	\item The machine learning models were trained on only 32 labelled videos with a narrow range of breathing rates (mostly 14 to 21 BPM). The models have not seen very slow or very fast breathing, and their predictions will be unreliable outside the training distribution.
+
+	\item MediaPipe Face Mesh was trained on visible-light photographs and may fail on thermal images where the face looks very different. The fixed-region fallback mitigates this, but the fallback is less accurate than landmark-based tracking.
+
+	\item The system has not been tested on people wearing masks, glasses, scarves, or heavy makeup, all of which would alter or block the thermal signature.
+
+	\item The status flagging module uses fixed threshold rules. It does not learn from data and cannot adapt to individual baselines. It is not a diagnostic tool.
+\end{enumerate}
+
+
+\section{Future Scope}
+
+The following steps would strengthen the system and move it closer to practical deployment.
+
+\begin{enumerate}
+	\item \textbf{Real-world respiratory validation.} The single most important next step is to test the breathing rate pipeline on real thermal video of human subjects with simultaneously recorded ground truth from a clinical respiratory monitor. This would give a true error figure and reveal failure modes that synthetic testing cannot expose.
+
+	\item \textbf{Camera-specific calibration.} Instead of using the UCI regression for all cameras, the system should support a calibration workflow where the user records a few subjects with a contact thermometer alongside the thermal camera, and the system fits a new regression on the fly. This would make the temperature output specific to the actual hardware in use.
+
+	\item \textbf{Live camera feed.} The current system processes uploaded files. Extending it to accept a live thermal camera stream would make it usable for continuous monitoring in a hospital ward or at a checkpoint gate. The processing core is already frame-based, so the main work would be on the front-end and the video capture layer.
+
+	\item \textbf{Larger ML training set.} Collecting more labelled breathing videos, covering a wider range of rates, durations, subjects, and camera angles, would improve the machine learning models. A target of at least 200 labelled clips would give enough data for a meaningful train/test split.
+
+	\item \textbf{Deep learning for respiratory rate.} Replacing or supplementing the tree-based regressors with a temporal convolutional network or an LSTM trained on raw nostril intensity sequences could improve accuracy on noisy or irregular signals, as shown by Jagadev et al. \cite{jagadev2024rrestimation}.
+
+	\item \textbf{Multi-person detection.} The current pipeline processes one face at a time. Adding a multi-face detector would allow the system to screen a group of people from a single camera frame, which is the typical use case at an airport gate or factory entrance.
+
+	\item \textbf{Edge deployment.} Packaging the system as a lightweight container that runs on a Raspberry Pi or an NVIDIA Jetson board would make it portable and suitable for field clinics in remote areas.
+
+	\item \textbf{Clinical validation study.} Before any real-world deployment, the system would need to go through a formal clinical validation study with ethics approval, comparing its output against gold-standard clinical instruments on a sufficient sample of febrile and healthy subjects.
+\end{enumerate}
+
+
+\section{Chapter Summary}
+
+The project delivered a complete, working, locally deployable contactless thermal vital signs monitoring system that meets its stated accuracy targets on the available test data. The main gaps are the absence of real-world respiratory validation and the camera-specific nature of the temperature calibration. The future work outlined above charts a clear path from the current proof-of-concept stage toward a system that could be practically deployed in hospitals, airports, and public health checkpoints.

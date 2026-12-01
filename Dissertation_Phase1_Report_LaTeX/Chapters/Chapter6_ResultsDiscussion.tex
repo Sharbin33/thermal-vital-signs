@@ -1,0 +1,97 @@
+\chapter{RESULTS AND DISCUSSION} % Main chapter title
+\label{ChapterResults} % For referencing the chapter elsewhere, use \ref{ChapterResults}
+
+\PageGuideline{5--8}
+
+
+\section{Results and Analysis}
+
+The implementation and results of the proposed system for non-contact measurement of body temperature and respiratory-rate estimation via thermal facial videos is explained in this section. The experiment results validate the working of the complete thermal image processing pipeline, respiratory-signal processing, and machine learning parts. The system provides the user with individual respiratory-rate results along with a consensus result and its confidence via the web dashboard.
+
+\subsection{Body Temperature Estimation Results}
+
+The temperature estimation module successfully extracted the forehead, inner-canthal, and face/neck regions from the thermal input. The average temperature of the selected region is obtained after implementing the calibration procedure described in Section~\ref{sec:calibration}. This temperature value is then compared to a fever threshold value of $37.5^{\circ}$C for basic fever screening.
+
+The results for one of the test videos give a face/neck temperature of $37.37^{\circ}$C, a calibrated forehead temperature of $37.36^{\circ}$C, and an inner-canthal temperature of $37.39^{\circ}$C. The fever status estimated by the implemented thresholding logic for this test is normal.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{image.png}
+    \caption{Body Temperature Analysis}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Respiratory Rate Estimation Results}
+
+The respiratory rate module extracted a ROI around the nasal tip of the subject from the video frames. The signal was normalized using Z-score normalization method and a Butterworth band-pass filter in the frequency range of $0.1$--$0.5$ Hz was applied to the signal. Then, the filtered signal was analyzed with 4 signal-processing methods.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{breathing_signal.png}
+	\caption{Bandpass-filtered breathing signal (0.1 to 0.5 Hz) from a sample thermal video, with detected breath peaks marked as green dots}
+	\label{fig:BreathingSignal}
+\end{figure}
+
+For the thermal video evaluated, the peak detection method estimated a respiratory rate of $20.2$~bpm, the autocorrelation method estimated a respiratory rate of $8.2$~bpm, the Welch PSD estimated a respiratory rate of $17.4$~bpm, and the CWT method estimated a respiratory rate of $9.3$~bpm. The four methods are able to extract respiratory rate from the same thermal signal, as a demonstration of extracting periodicity from a signal using four different principles of signal analysis.
+
+\begin{table}[htbp]
+\centering
+\caption{Respiratory Rate Estimates Using Different Signal-Processing Methods}
+\label{tab:rr_methods}
+\begin{tabular}{lc}
+\hline
+\textbf{Method} & \textbf{Estimated RR (bpm)} \\
+\hline
+Peak Detection & 20.2 \\
+Autocorrelation & 8.2 \\
+Welch PSD & 17.4 \\
+CWT & 9.3 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+Since the individual results differ, this means that the extracted thermal respiratory signal contains variation, and that this variation impacts the different signal-processing methods in different ways. Hence, the system is not dependent on only one signal-processing method, but the successful estimates are combined using a median-based consensus, while the spread between the estimates is used to determine the confidence level.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{image1.png}
+    \caption{Respiratory Rate Estimation}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Performance of Machine Learning Models}
+
+Machine learning models for respiratory-rate prediction were also evaluated in this study. Random Forest, Gradient Boosting, XGBoost, and an ensemble model were considered. The evaluation metrics used were Mean Absolute Error (MAE), Root Mean Square Error (RMSE), and $R^2$ score.
+
+\begin{table}[htbp]
+\centering
+\caption{Performance Comparison of Machine Learning Models}
+\label{tab:ml_results}
+\begin{tabular}{lccc}
+\hline
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} \\
+\hline
+Ensemble & 1.920 & 2.245 & -0.346 \\
+Gradient Boosting & 2.063 & 2.406 & -0.546 \\
+Random Forest & 1.803 & 2.132 & -0.214 \\
+XGBoost & 2.106 & 2.542 & -0.726 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{rr_multiple_methods.png}
+	\caption{Respiratory rate estimation using four methods: peak detection (16.8 BPM), autocorrelation (11.1 BPM), Welch PSD (10.1 BPM), and CWT wavelet transform (10.5 BPM)}
+	\label{fig:RRMultipleMethods}
+\end{figure}
+Of the six machine learning models considered in this experiment, Random Forest resulted in the lowest MAE and RMSE values: MAE=1.803 bpm, RMSE=2.132 bpm. The ensemble model had the second-lowest error, with MAE=1.920 bpm and RMSE=2.245 bpm. The remaining four models, Gradient Boosting and XGBoost, resulted in higher values of error in this experiment.
+
+However, the negative $R^2$ values indicate that the models have not shown a strong fit to this dataset yet, so the results should be regarded as initial, rather than clinical, validation.
+
+\subsection{Overall System Output}
+
+The implemented system combines temperature estimation, respiratory signal processing, ML prediction, and dashboard display into one framework. The dashboard shows the individual respiratory-rate estimates, ML predictions, consensus respiratory rate, confidence level, and temperature-based status. The multi-method approach makes it possible to observe differences between respiratory-rate estimation methods, instead of relying on only one.
+
+The experimental results confirm the feasibility of extracting physiological information from a facial thermal video. However, the current respiratory dataset contains a limited number of labelled videos, and the results would need to be validated on a larger dataset and in comparison to an independent reference respiratory-rate measurement system. Future evaluation with more subjects, different environmental and motion conditions, and reference-device measurements is necessary to establish the accuracy of this approach.

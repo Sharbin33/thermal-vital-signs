@@ -1,0 +1,662 @@
+[
+  {
+    "step_id": "step_0",
+    "step_name": "Baseline (Fixed ROI Fallback)",
+    "description": "Initial system without MediaPipe installed; using fixed rectangular fallback box on thermal video.",
+    "timestamp": "2026-09-27T23:49:56.327606",
+    "models": {
+      "Random Forest": {
+        "regression": {
+          "MAE": 1.804,
+          "RMSE": 2.132,
+          "R2": -0.214,
+          "MAPE_percent": 10.11
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 50.0,
+          "within_2_0_bpm_percent": 62.5
+        },
+        "plot_path": "result/confusion_matrix_step_0_random_forest.png"
+      },
+      "Gradient Boosting": {
+        "regression": {
+          "MAE": 2.063,
+          "RMSE": 2.406,
+          "R2": -0.546,
+          "MAPE_percent": 11.57
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.75,
+          "f1_macro": 0.429,
+          "f1_weighted": 0.777,
+          "precision_macro": 0.444,
+          "recall_macro": 0.414
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_0_gradient_boosting.png"
+      },
+      "XGBoost": {
+        "regression": {
+          "MAE": 2.106,
+          "RMSE": 2.542,
+          "R2": -0.726,
+          "MAPE_percent": 11.81
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.688,
+          "f1_macro": 0.407,
+          "f1_weighted": 0.738,
+          "precision_macro": 0.44,
+          "recall_macro": 0.379
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 46.9,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_0_xgboost.png"
+      },
+      "Ensemble": {
+        "regression": {
+          "MAE": 1.921,
+          "RMSE": 2.246,
+          "R2": -0.347,
+          "MAPE_percent": 10.79
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 59.4
+        },
+        "plot_path": "result/confusion_matrix_step_0_ensemble.png"
+      }
+    },
+    "baselines": {}
+  },
+  {
+    "step_id": "step_1",
+    "step_name": "MediaPipe Dynamic Tracking",
+    "description": "Feature extraction with dynamic MediaPipe Face Mesh nostril tracking.",
+    "timestamp": "2026-09-27T23:54:12.586438",
+    "models": {
+      "Random Forest": {
+        "regression": {
+          "MAE": 1.803,
+          "RMSE": 2.132,
+          "R2": -0.214,
+          "MAPE_percent": 10.11
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 50.0,
+          "within_2_0_bpm_percent": 62.5
+        },
+        "plot_path": "result/confusion_matrix_step_1_random_forest.png"
+      },
+      "Gradient Boosting": {
+        "regression": {
+          "MAE": 2.063,
+          "RMSE": 2.406,
+          "R2": -0.546,
+          "MAPE_percent": 11.57
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.75,
+          "f1_macro": 0.429,
+          "f1_weighted": 0.777,
+          "precision_macro": 0.444,
+          "recall_macro": 0.414
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_1_gradient_boosting.png"
+      },
+      "XGBoost": {
+        "regression": {
+          "MAE": 2.106,
+          "RMSE": 2.542,
+          "R2": -0.726,
+          "MAPE_percent": 11.81
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.688,
+          "f1_macro": 0.407,
+          "f1_weighted": 0.738,
+          "precision_macro": 0.44,
+          "recall_macro": 0.379
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 46.9,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_1_xgboost.png"
+      },
+      "Ensemble": {
+        "regression": {
+          "MAE": 1.92,
+          "RMSE": 2.245,
+          "R2": -0.346,
+          "MAPE_percent": 10.78
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 59.4
+        },
+        "plot_path": "result/confusion_matrix_step_1_ensemble.png"
+      }
+    },
+    "baselines": {
+      "Signal peaks (notebook formula)": {
+        "MAE": 2.67,
+        "RMSE": 3.482,
+        "R2": -2.239
+      },
+      "Signal peak-interval": {
+        "MAE": 2.313,
+        "RMSE": 3.066,
+        "R2": -1.511
+      },
+      "Signal FFT": {
+        "MAE": 5.943,
+        "RMSE": 7.012,
+        "R2": -12.133
+      },
+      "Predict mean label": {
+        "MAE": 1.537,
+        "RMSE": 1.935,
+        "R2": 0.0
+      }
+    }
+  },
+  {
+    "step_id": "step_live",
+    "step_name": "Live Terminal Showcase Training",
+    "description": "Live interactive training pipeline execution with dynamic MediaPipe tracking.",
+    "timestamp": "2026-09-27T23:55:05.844920",
+    "models": {
+      "Random Forest": {
+        "regression": {
+          "MAE": 1.803,
+          "RMSE": 2.132,
+          "R2": -0.214,
+          "MAPE_percent": 10.11
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 50.0,
+          "within_2_0_bpm_percent": 62.5
+        },
+        "plot_path": "result/confusion_matrix_step_live_random_forest.png"
+      },
+      "Gradient Boosting": {
+        "regression": {
+          "MAE": 2.063,
+          "RMSE": 2.406,
+          "R2": -0.546,
+          "MAPE_percent": 11.57
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.75,
+          "f1_macro": 0.429,
+          "f1_weighted": 0.777,
+          "precision_macro": 0.444,
+          "recall_macro": 0.414
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              24,
+              5
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_live_gradient_boosting.png"
+      },
+      "XGBoost": {
+        "regression": {
+          "MAE": 2.106,
+          "RMSE": 2.542,
+          "R2": -0.726,
+          "MAPE_percent": 11.81
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.688,
+          "f1_macro": 0.407,
+          "f1_weighted": 0.738,
+          "precision_macro": 0.44,
+          "recall_macro": 0.379
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              22,
+              7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 46.9,
+          "within_2_0_bpm_percent": 53.1
+        },
+        "plot_path": "result/confusion_matrix_step_live_xgboost.png"
+      },
+      "Ensemble": {
+        "regression": {
+          "MAE": 1.92,
+          "RMSE": 2.245,
+          "R2": -0.346,
+          "MAPE_percent": 10.78
+        },
+        "clinical_classification": {
+          "labels": [
+            "Normal",
+            "Tachypnea"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "accuracy": 0.844,
+          "f1_macro": 0.458,
+          "f1_weighted": 0.829,
+          "precision_macro": 0.45,
+          "recall_macro": 0.466
+        },
+        "binary_abnormal_classification": {
+          "labels": [
+            "Normal",
+            "Abnormal"
+          ],
+          "confusion_matrix": [
+            [
+              27,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "f1_score": 0.0
+        },
+        "tolerance_rates": {
+          "within_1_5_bpm_percent": 40.6,
+          "within_2_0_bpm_percent": 59.4
+        },
+        "plot_path": "result/confusion_matrix_step_live_ensemble.png"
+      }
+    },
+    "baselines": {}
+  }
+]

@@ -1,0 +1,11 @@
+[
+  "num_peaks",
+  "peak_bpm",
+  "interval_bpm",
+  "spectral_bpm",
+  "signal_std",
+  "roi_detection_rate",
+  "autocorr_bpm",
+  "welch_bpm",
+  "cwt_bpm"
+]

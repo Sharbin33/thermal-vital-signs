@@ -1,0 +1,39 @@
+{
+ "manifest_sha256": "f50f5390f0b7c0c3784e5467ed366bbd3b64f5c4339c4264ecb462973ace7bca",
+ "duplicates_within_manifest": [],
+ "early_handtaken_clips": [
+  [
+   "earlier hand-taken file (normal)",
+   [
+    "S02_normal"
+   ]
+  ],
+  [
+   "earlier hand-taken file (paced)",
+   [
+    "S02_paced"
+   ]
+  ]
+ ],
+ "zip_copies_identical": {
+  "001": true,
+  "002": true,
+  "003": true,
+  "004": true
+ },
+ "xlsx_copies_identical": true,
+ "new_subject_codes": [
+  "S26",
+  "S27",
+  "S28",
+  "S29",
+  "S30",
+  "S31",
+  "S32",
+  "S33",
+  "S34",
+  "S35"
+ ],
+ "note_004": "004 verified identical by member CRC/size on 2026-11-26 (separate check; builder now includes it)",
+ "redaction_note": "Names removed 2026-11-27; frozen values in git tags rr-final-frozen(-v2) and private/."
+}

@@ -1,0 +1,47 @@
+{
+ "badge": "Validated for paced breathing only",
+ "status_label": "Passed a preregistered test on 55 paced-breathing clips from 11 adults (8-24 breaths/min): mean error 1.9 bpm, 42/55 within 2 bpm. Spontaneous breathing is not validated and tends to read low. An earlier preregistered test (20 clips, 10 adults) failed. For research use only. Not a medical device.",
+ "verdict": "PASS",
+ "verdict_scope": "paced breathing only (confirmatory_v2); the earlier preregistered test failed",
+ "per_criterion": {
+  "C1": "PASS",
+  "C2": "PASS",
+  "C3": "PASS"
+ },
+ "n_clips": 55,
+ "n_subjects": 11,
+ "tests": [
+  {
+   "name": "first preregistered test (rr_final)",
+   "verdict": "FAIL",
+   "per_criterion": {"C1": "FAIL", "C2": "FAIL", "C3": "FAIL"},
+   "n_clips": 20,
+   "n_subjects": 10,
+   "summary": {"C1_normal_MAE": 6.48, "C1_baseline_MAE": 4.67, "C2_paced_within_2bpm": "4/10 (needed 5)",
+               "C3_normal_spearman": -0.134, "C3_subject_perm_p": 0.716},
+   "frozen_tag": "rr-final-frozen-v2",
+   "run_commit": "eb794bb0fe98455e54192f784c619100630aefb9",
+   "date": "2026-11-27",
+   "report": "REPORT_RR_FINAL.md",
+   "preregistration": "PREREGISTRATION_RR_FINAL.md"
+  },
+  {
+   "name": "independent test on confirmatory_v2 (paced breathing)",
+   "verdict": "PASS",
+   "per_criterion": {"C1": "PASS", "C2": "PASS", "C3": "PASS"},
+   "n_clips": 55,
+   "n_subjects": 11,
+   "summary": {"C1_paced_MAE": 1.89, "C2_within_2bpm": "42/55 (needed 33); 20 bpm 7/11, 24 bpm 8/11 (needed 5 each)",
+               "C3_octave_errors": "1/55 (max 5)", "normal_clips_descriptive_within_2bpm": "3/11, read low"},
+   "frozen_tag": "rr-v2-confirm-frozen-v2",
+   "estimator_tag": "rr-final-frozen-v2",
+   "run_commit": "bea433bc28ff7af267db17303cba584ea81dbda1",
+   "date": "2026-11-29",
+   "report": "REPORT_RR_V2_CONFIRM.md",
+   "preregistration": "PREREGISTRATION_RR_V2_CONFIRM.md"
+  }
+ ],
+ "frozen_tag": "rr-final-frozen-v2",
+ "report": "REPORT_RR_V2_CONFIRM.md",
+ "preregistration": "PREREGISTRATION_RR_V2_CONFIRM.md"
+}

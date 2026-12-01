@@ -1,0 +1,55 @@
+# Virtual environment
+.venv/
+env/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Uploads and temporary generated debug runs
+uploads/
+result_*.png
+result_*.jpg
+result_*.jpeg
+roi_debug_*.png
+*_smoke_*.mp4
+
+# Dataset images (too large for GitHub)
+data set/
+
+# Large archives and downloaded zip packages
+*.zip
+
+# System and OS files
+.DS_Store
+Thumbs.db
+
+result/
+
+# Local pointer to the (large, private) dataset
+DATASET_LOCATION.md
+
+# Participant name key, original file paths, frozen manifest copy (never commit)
+private/
+
+# Bundled "Thermal Videos" dataset and any participant video (only the synthetic sample is tracked)
+Thermal Videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+!sample_thermal_video.mp4
+
+# Face images produced by debug/QA scripts (contact sheets, ROI overlays)
+*contact_sheet*.jpg
+*contact_sheet*.png
+frames_mp/
+
+# Secrets
+.env
+.env.*

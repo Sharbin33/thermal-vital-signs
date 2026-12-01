@@ -1,0 +1,11 @@
+{
+ "status": "APPROVED",
+ "note": "Author's criteria text (2026-11-28), awaiting the author's approval. Approved by the author 2026-11-29 (text unchanged).",
+ "criteria": {
+  "C1_paced_MAE_max_bpm": 2.5,
+  "C2_min_share_all": 0.60,
+  "C2_min_share_20_and_24_each": 0.40,
+  "C3_max_octave_share": 0.10,
+  "min_reading_share_for_C1_C3": 0.80
+ }
+}

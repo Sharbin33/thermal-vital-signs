@@ -1,0 +1,117 @@
+\chapter{METHODOLOGY} % Main chapter title
+\label{ChapterMethodology} % For referencing the chapter elsewhere, use \ref{ChapterMethodology}
+
+\PageGuideline{5--6}
+
+The proposed system utilizes thermal facial imaging for non-contact monitoring of body temperature and respiratory rate. The methodology involves the following steps: thermal video acquisition, image preprocessing, facial ROI detection, temperature estimation, respiratory signal extraction, signal preprocessing, respiratory-rate estimation with multiple approaches, ML-based respiratory-rate prediction, and consensus confidence calculation. The entire working procedure is illustrated in terms of thermal image processing, signal processing, and ML. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{ChatGPT Image Sep 26, 2026, 05_18_30 PM.png}
+    \caption{Proposed System Architecture}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Thermal Video Acquisition and Dataset Preparation}
+
+The thermal imaging camera is used to acquire images and videos of faces. The temperature difference in the facial regions caused by the physiological activity of the subject are captured by the camera. The acquired thermal dataset contains sequential frames of a subject's face that represents the temporal changes in temperature during breathing. The dataset is divided for two purposes, body temperature estimation and respiratory rate estimation. For estimating respiratory rate from the thermal videos, a labelled dataset of 32 thermal videos are used. The videos contain the facial thermal data for the extraction of the nasal-region respiratory signal. The collected thermal videos are then processed for preprocessing and region-of-interest extraction before estimating temperature or respiratory rate.
+
+\section{Thermal Image Preprocessing}
+
+Noise reduction and enhancement of the acquired thermal video frames are done in this step. From the input video, each frame is extracted and converted into the proper intensity representation for analysis. Adaptive thresholding is applied at 58\% of the dynamic range to separate the warm facial tissue from the background. Morphological closing (using a $15 \times 15$ elliptical kernel) followed by opening (using a $7 \times 7$ kernel) is applied to remove extraneous noise and bridge gaps, improving the continuity of the detected facial region. These preprocessing steps aid in a better facial detection and region-of-interest extraction.
+
+\section{Face Detection and Region-of-Interest Extraction}
+
+The face is detected and the appropriate regions of interests (ROIs) are extracted. To ensure robust face detection, the extracted face contour undergoes sanity checks for frame centering, minimum area (at least 10\% of the bounding box area or 5\% of the contour area relative to the frame), and valid aspect ratio. If the contour fails these checks due to occlusion or artifacts, the system safely falls back to the ROI from the previous valid frame or a default centered box. For body temperature estimation, forehead and inner-canthal regions are considered as important ROIs. For the respiratory rate estimation, facial landmarks are detected using MediaPipe Face Mesh and the nasal region is selected as the region-of-interest. For each frame, the mean thermal intensity of the nasal region is calculated as the respiratory signal.
+
+\section{Body Temperature Estimation and Fever Screening}
+
+In this step, the temperature of the selected facial ROIs is estimated from the thermal image. From the selected ROI, a set of pixel intensities is obtained. A calibration curve is used to map these intensities to actual temperature values, and the average temperature of the ROI is estimated. Basic fever screening is achieved by comparing the estimated temperature of the subject's face to a temperature threshold. In this implementation, the threshold is set at $37.5^{\circ}$C.
+
+\section{Respiratory Signal Extraction and Preprocessing}
+
+The nasal-region respiratory signal is extracted by computing the mean of the thermal intensity values of the selected nasal region of interest for each frame. Since the process of breathing creates thermal changes in the vicinity of the nose, the resulting signal is rich with respiratory information. The extracted signal is normalized with Z-score normalization to reduce variations in the amplitude of the signal. The signal is then filtered using a Butterworth band-pass filter with a range of $0.1$--$0.5$ Hz, which is approximately equivalent to the range of 6--30 breaths per minute, before being used for respiratory rate estimation.
+
+\section{Multi-Method Respiratory Rate Estimation}
+
+For analysis of the extracted respiratory signal, four different methods are implemented. The output of all four methods is compared, and the median is used as the final output of the module in the current implementation.
+
+\subsection{Peak Detection}
+
+The peak detection method is based on detecting the respiratory cycles as peaks in the filtered respiratory signal. The average time between detected respiratory cycles is equal to the average respiratory period, and is calculated as
+
+\begin{equation}
+RR = \frac{60}{T_{RR}},
+\end{equation}
+
+where $T_{RR}$ is the average respiratory cycle in seconds.
+
+\subsection{Autocorrelation}
+
+The autocorrelation method estimates the period of the respiratory signal by computing the correlation of the signal with a delayed version of itself. The autocorrelation of the filtered respiratory signal is computed as
+
+\begin{equation}
+R_{xx}(\tau) =
+\sum_{t} x(t)x(t+\tau),
+\end{equation}
+
+where $x(t)$ is the signal and $\tau$ is the time delay. The dominant non-zero time lag is interpreted as the respiratory period, and used to calculate the respiratory rate as
+
+\begin{equation}
+RR = \frac{60}{T},
+\end{equation}
+
+where $T$ is the dominant respiratory period.
+
+\subsection{Welch Power Spectral Density}
+
+The Welch power spectral density (PSD) method uses the Welch algorithm for computing a smoothed estimate of the power spectral density by averaging over the periodograms of segments of the signal. The time-series signal is padded with zeros to make the length of the time-series signal to the nearest power of 2. The dominant respiratory frequency is identified from the frequency with maximum power in the power spectral density, and the respiratory rate is calculated as
+
+\begin{equation}
+RR = 60 f_{\mathrm{peak}},
+\end{equation}
+
+where $f_{\mathrm{peak}}$ is the frequency of the maximum power spectral density.
+
+\subsubsection{Continuous Wavelet Transform}
+
+The continuous wavelet transform (CWT) is used to detect the dominant respiratory frequency and its variations over time in the extracted respiratory signal. The wavelet transform of the signal $x(t)$ is given by
+
+\begin{equation}
+W_x(a,b) =
+\frac{1}{\sqrt{|a|}}
+\int_{-\infty}^{\infty}
+x(t)
+\psi^{*}
+\left(
+\frac{t-b}{a}
+\right)dt,
+\end{equation}
+
+where $a$ is the scale, $b$ is the time position of the wavelet, $x(t)$ is the respiratory signal, and $\psi^{*}$ is the complex conjugate of the wavelet function. The dominant frequency extracted from the CWT of the signal is used to calculate the respiratory rate as
+
+\begin{equation}
+RR = 60 f_{\mathrm{dominant}}.
+\end{equation}
+
+\section{Machine Learning-Based Respiratory Rate Prediction}
+
+Machine learning models are used to predict respiratory rate from the thermal respiratory signal using the features extracted from the signal. Random Forest, Gradient Boosting, and XGBoost models are implemented, as well as an ensemble model. The models are trained on the labelled thermal video dataset, and the performance of the trained models are evaluated in terms of mean absolute error (MAE), root mean square error (RMSE), and coefficient of determination ($R^2$).
+
+\section{Multi-Method Consensus and Confidence Estimation}
+
+The outputs from the four implemented respiratory rate estimation methods described in Section 3.6 are compared, and the median of the successful estimates is used as the final consensus respiratory rate estimate since it is more resilient to outliers than the mean. For $n$ successful estimates, the consensus respiratory rate is given by
+
+\begin{equation}
+RR_{\mathrm{consensus}} =
+\operatorname{median}
+\left(
+RR_1,RR_2,\ldots,RR_n
+\right).
+\end{equation}
+
+The agreement of the four methods' estimates with one another is evaluated by computing the spread between their outputs. If the four methods' estimates are very close together, there is a higher level of agreement and the resulting consensus output is given a higher confidence score; conversely, if their estimates are far apart, there is lower agreement and the confidence level is low.
+
+\section{System Output and Monitoring}
+
+The proposed system gives as outputs the estimated body temperature, estimated fever label, all estimated respiratory rates with the individual techniques, ML-based predicted respiratory rate, consensus respiratory rate, and the system confidence level via a web-based monitoring dashboard. Thus, the proposed system integrates thermal image processing, respiratory signal extraction, signal-processing techniques, and ML-based techniques into a single framework for non-contact monitoring of temperature and respiration.

@@ -1,0 +1,70 @@
+{
+ "n_clips": 66,
+ "n_subjects": 11,
+ "manifest_sha256": "b4bc3a436e0bf0c286cc2114d97a7b6b404293ec50962dc5119fb624b3f97707",
+ "per_subject": {
+  "S36": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S37": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S38": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S39": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S40": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S41": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S42": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S43": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S44": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S45": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  },
+  "S46": {
+   "n_clips": 6,
+   "missing": [],
+   "extra": []
+  }
+ },
+ "all_zip_members_extracted": true,
+ "n_zip_members": 66,
+ "duplicates_within_set": [],
+ "duplicates_of_earlier_70": [],
+ "zip_copy_mismatch": [],
+ "possible_overlap_with_earlier_subjects_ids": {},
+ "notes_file_found": true,
+ "n_notes_rows": 11
+}

@@ -1,0 +1,12 @@
+\abstract{\addtocontents{toc}{\vspace{1em}}
+
+	Tracking body temperature and breathing rate in hospitals or public health checkpoints normally requires touching the patient with a thermometer or attaching a chest sensor. Touching many people one after another brings a real risk of passing infections from one person to the next, and the whole process takes time. This project builds a system that reads both body temperature and breathing rate from thermal camera footage without any physical contact.
+
+	The temperature side of the system works by loading a thermal image, pulling out the face and neck region through simple brightness thresholding and contour finding, and then marking two smaller patches, one across the forehead and another over the inner corner of the eyes. The pixel values inside those patches are turned into skin surface temperatures through a straight line mapping, and then a second straight line equation fitted on the UCI Infrared Thermography dataset of 1020 people converts the skin reading into an oral temperature estimate.
+
+	The breathing rate side works on thermal video. Because the air a person breathes out is warmer than the air breathed in, the area around the nostrils shows a small temperature flicker with every breath. The system finds the nostril zone using MediaPipe face landmarks, tracks the average pixel brightness frame by frame, runs a Butterworth bandpass filter to keep only frequencies between 0.1 Hz and 0.5 Hz, and counts the peaks in the cleaned signal. On top of that, four trained regression models, Random Forest, Gradient Boosting, XGBoost, and a voting ensemble, give a parallel machine learning estimate from six signal features.
+
+	A rule based module then labels the combined readings as normal, elevated risk, or critical, using standard medical cutoffs for fever bands and breathing rate bands, and posts the result on a web dashboard built with Flask and plain HTML. Tests on synthetic video achieved error below 0.2 breaths per minute, while the temperature calibration showed a mean absolute error of 0.236 degrees on the UCI dataset.
+}
+
+\clearpage % Start a new page

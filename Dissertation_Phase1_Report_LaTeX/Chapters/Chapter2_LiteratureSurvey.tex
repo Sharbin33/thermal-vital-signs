@@ -1,0 +1,93 @@
+\chapter{LITERATURE SURVEY} % Main chapter title
+\label{ChapterLiteratureSurvey} % For referencing the chapter elsewhere, use \ref{ChapterLiteratureSurvey}
+
+\PageGuideline{5--10}
+
+\section{Literature Review}
+
+Contactless vital sign measurement has been studied from many angles over the past decade. Some researchers have focused on getting a reliable temperature reading from a thermal camera, others have concentrated on pulling out the breathing signal from thermal video, and a smaller group has tried to do both at once or to add heart rate on top. This section walks through fifteen papers that are directly relevant to the present project. Each paper is summarised in the table below and then discussed in more detail in the paragraphs that follow.
+
+%----------------------------------------------------------------------------------------
+%	Literature Review Summary Table
+%----------------------------------------------------------------------------------------
+{\TableSetup
+\begin{longtable}{|>{\centering\arraybackslash}p{0.06\textwidth}
+                  |>{\raggedright\arraybackslash}p{0.16\textwidth}
+                  |>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  |>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  |>{\raggedright\arraybackslash}p{0.22\textwidth}|}
+	\caption{Summary of Literature Review}
+	\label{tab:LiteratureReview} \\
+	\hline
+	\textbf{Sl. No.} & \textbf{Author(s) and Year} & \textbf{Title} & \textbf{Methodology / Technique} & \textbf{Findings / Limitations} \\
+	\hline
+	\endfirsthead
+	\multicolumn{5}{l}{\textit{Table \thetable\ continued from the previous page}} \\
+	\hline
+	\textbf{Sl. No.} & \textbf{Author(s) and Year} & \textbf{Title} & \textbf{Methodology / Technique} & \textbf{Findings / Limitations} \\
+	\hline
+	\endhead
+	1 & Wang et al., 2021 \cite{wang2021infrared} & Infrared thermography for measuring elevated body temperature & Linear regression on forehead skin temperature mapped to oral temperature using 1020 subjects & MAE of 0.24 degrees; calibration is camera specific and affected by distance and ambient temperature \\
+	\hline
+	2 & Al-Qahtani et al., 2022 \cite{alqahtani2022aienabled} & AI-enabled remote monitoring of vital signs for COVID-19 & Review of AI-driven remote monitoring covering temperature, heart rate, and respiratory rate & Identifies cross-contamination as a key driver; notes limited real-world deployment data \\
+	\hline
+	3 & Cho et al., 2023 \cite{cho2023adaptive} & Adaptive thermal imaging signal analysis for real-time non-invasive respiratory rate monitoring & Adaptive window tracking of the nostril region with phase-sensitive filtering & Achieved below 1 BPM error on 30 subjects; needs stable camera angle \\
+	\hline
+	4 & Nagori et al., 2023 \cite{nagori2023contactlesscamera} & Contactless camera-based heart rate and respiratory rate monitoring using AI on hardware & Edge-deployed model running on FPGA for simultaneous heart rate and breathing rate from RGB and thermal & Demonstrated 60 FPS on low-power hardware; accuracy drops in motion \\
+	\hline
+	5 & Negishi et al., 2020 \cite{negishi2020contactless} & Contactless vital signs measurement system using RGB-thermal image sensors & Dual-camera setup with thermal for temperature and RGB for heart rate via rPPG & Tested on 48 influenza patients; thermal screening showed 89 percent sensitivity at 37.5 degree cutoff \\
+	\hline
+	6 & Villarroel et al., 2024 \cite{villarroel2024contactlessvital} & Contactless vital sign monitoring: a review towards multi-modal multi-task approaches & Survey of 150 papers covering rPPG, thermal, radar, and depth-camera methods & Calls for fusion of multiple sensing modes; notes that single-modality systems lack robustness \\
+	\hline
+	7 & Liu et al., 2023 \cite{liu2023contactlessvitalsrgb} & Contactless vital signs measurement system using RGB-thermal sensors & Fused thermal and RGB sensors with face alignment & Temperature error under 0.3 degrees; system needs careful sensor alignment \\
+	\hline
+	8 & Rong et al., 2021 \cite{rong2021deeplearning} & Deep learning methods for remote heart rate measurement & Survey covering CNN, LSTM, and transformer architectures for rPPG & Skin-tone bias exists across most models; thermal-only heart rate is unreliable \\
+	\hline
+	9 & Hajr et al., 2025 \cite{hajr2025contactless} & Contactless health monitoring: an overview of video-based techniques using photoplethysmography imaging & Review of camera-based PPG covering signal extraction, motion compensation, and clinical deployment & Notes that most studies use controlled lab conditions; field accuracy is much lower \\
+	\hline
+	10 & Choi et al., 2022 \cite{choi2022noncontact} & Non-contact respiration rate measurement from thermal images using multi-resolution window and phase-sensitive processing & Multi-resolution sliding window over the nostril region with phase-sensitive frequency analysis & Achieved 0.5 BPM mean error on 15 subjects; fails when subject turns head beyond 30 degrees \\
+	\hline
+	11 & Munir et al., 2023 \cite{munir2023noncontactvision} & Non-contact vision-based techniques of vital sign monitoring: systematic review & Systematic review of 92 papers across PubMed and IEEE databases & Identifies lack of standardised evaluation datasets as the biggest gap in the field \\
+	\hline
+	12 & Kirimoto et al., 2021 \cite{kirimoto2021noncontact} & Noncontact visualization of respiration and vital sign monitoring using a single mid-wave infrared thermal camera & Single MWIR camera tracking breathing through nasal thermal flux and forehead temperature & Proof of concept on 10 subjects; MWIR cameras are expensive and not widely available \\
+	\hline
+	13 & Jagadev et al., 2024 \cite{jagadev2024rrestimation} & Respiratory rate estimation from thermal video data using spatio-temporal deep learning & 3D-CNN and LSTM pipeline trained on thermal nostril video & Reached 0.8 BPM error on a 40-subject dataset; training requires GPU and large labelled dataset \\
+	\hline
+	14 & Pereira et al., 2023 \cite{pereira2023thermalcontinuous} & Thermal cameras for continuous and contactless respiration monitoring & Long-wave infrared camera with automatic nose detection and Butterworth bandpass filtering & Tested over 8 hours of continuous recording; error stayed below 2 BPM for most of the recording \\
+	\hline
+	15 & Pereira et al., 2024 \cite{pereira2024thermalovernight} & Thermal cameras for overnight measuring of respiration in a clinical setting & Ceiling-mounted LWIR camera in a hospital room monitoring sleeping patients & Successfully tracked breathing through blankets in some cases; lost signal when patient rolled over \\
+	\hline
+\end{longtable}
+}
+
+
+\subsection{Discussion of Key Papers}
+
+\textbf{Temperature calibration.} The single most important reference for the temperature side of this project is the work by Wang et al. \cite{wang2021infrared}, who collected thermal images and simultaneous oral thermometer readings from 1020 subjects at the US Food and Drug Administration laboratory. Their dataset, now publicly available on the UCI Machine Learning Repository, gives pairs of forehead skin temperature and oral temperature that can be used to fit a calibration equation. The relationship turned out to be roughly linear, with a slope of about 0.25 and an intercept of about 28.3 degrees, giving a mean absolute error of around 0.24 degrees on the full sample. The catch, which Wang et al. are careful to point out, is that the numbers are tied to the particular camera, distance, and room temperature used during data collection. Using the same calibration coefficients with a different camera setup will shift the output, sometimes by more than a full degree. This project uses the Wang et al. calibration as a starting point and flags every output with a label saying that the reading comes from a reference dataset, not from a device-specific calibration.
+
+\textbf{Respiratory rate from thermal video.} Several groups have shown that the breathing signal can be pulled out of thermal video by tracking the temperature oscillation near the nostrils. Cho et al. \cite{cho2023adaptive} used an adaptive window that follows the nose as the subject moves, combined with a phase-sensitive filter that locks onto the dominant breathing frequency and rejects harmonics and motion artefacts. They reported sub-1 BPM error on 30 healthy volunteers, but noted that the system breaks down when the subject turns more than about 30 degrees to the side. Choi et al. \cite{choi2022noncontact} took a similar approach but replaced the single tracking window with a multi-resolution grid that votes on the most likely breathing frequency across several spatial scales. Their error was about 0.5 BPM, though the sample size was only 15. The present project follows the same core idea, tracking nostril pixel intensity and bandpass filtering, but adds a machine learning layer on top to refine the estimate.
+
+\textbf{Combined thermal and RGB systems.} Negishi et al. \cite{negishi2020contactless} and Liu et al. \cite{liu2023contactlessvitalsrgb} both built dual-camera rigs that use a thermal sensor for temperature and an RGB camera for heart rate via remote photoplethysmography. The dual-camera approach gives more information than either camera alone, but it adds hardware complexity and requires careful spatial alignment between the two image streams. This project deliberately uses a single thermal camera to keep the hardware simple, which means heart rate estimation is out of scope.
+
+\textbf{Deep learning for respiratory rate.} Jagadev et al. \cite{jagadev2024rrestimation} trained a 3D convolutional neural network with LSTM layers on thermal video patches centred on the nose. Their model reached about 0.8 BPM error, which is better than most signal processing baselines, but it requires a labelled dataset of at least a few hundred clips and a GPU for training. This project uses classical signal processing plus lightweight ensemble regressors instead, which can be trained on a laptop in under a minute. The trade-off is that the classical approach may be less robust to unusual breathing patterns.
+
+\textbf{Overnight and continuous monitoring.} Pereira et al. \cite{pereira2023thermalcontinuous, pereira2024thermalovernight} pushed the idea furthest by mounting a thermal camera on the ceiling of a hospital room and running it for eight or more hours overnight. They showed that the system can track breathing rate through blankets in some positions, though it loses the signal entirely when the patient rolls face-down. This long-duration work is outside the scope of the present project, which processes short uploaded clips rather than continuous streams, but it shows where the technology could go next.
+
+\textbf{Reviews and surveys.} The survey by Villarroel et al. \cite{villarroel2024contactlessvital} covers over 150 papers and makes a strong case that combining multiple sensing modalities, for example thermal plus radar plus depth camera, is the path to robust contactless monitoring. Munir et al. \cite{munir2023noncontactvision} reach a similar conclusion and add that the lack of a shared benchmark dataset is holding the field back, since every group tests on its own private data and results cannot be compared directly. Hajr et al. \cite{hajr2025contactless} focus specifically on photoplethysmography imaging and note that most published accuracy numbers come from controlled lab settings and drop sharply when the system is deployed in a real clinic or public space.
+
+
+\section{Inferences Drawn from Literature Review}
+
+After reading through the fifteen papers listed above, five recurring themes stand out.
+
+\begin{enumerate}
+	\item \textbf{Calibration is camera-specific.} Every paper that measures temperature from a thermal camera agrees on one point: the mapping from pixel intensity to skin temperature and then to core temperature depends on the camera model, the imaging distance, the ambient temperature, and even the angle of the face relative to the lens. A calibration fitted on one setup cannot be trusted blindly on another. This is why the present project loads its calibration from a separate parameter file and labels every output with the source of the calibration.
+
+	\item \textbf{The nostril region is the best spot for breathing rate.} The temperature swing between inhaled and exhaled air is largest right at the nostrils. Every respiratory rate paper reviewed here tracks the nostril area, either through face landmark detection or through thermal hotspot tracking. The forehead or the cheek can also show a faint breathing modulation, but the signal-to-noise ratio is much worse. This project follows the same consensus and uses MediaPipe facial landmarks to locate the nose, with a fixed-region fallback for thermal frames where the landmark detector fails.
+
+	\item \textbf{Bandpass filtering in the 0.1 to 0.5 Hz band is standard practice.} Normal adult breathing at rest falls between about 12 and 20 breaths per minute, which is 0.2 to 0.33 Hz. Stretching the filter window slightly wider, down to 0.1 Hz and up to 0.5 Hz, catches slow and fast breathers while still cutting out most of the noise from motion and lighting changes. Nearly all the papers reviewed here use a Butterworth filter in this range. This project does the same.
+
+	\item \textbf{Machine learning can refine signal processing estimates.} The deep learning paper by Jagadev et al. \cite{jagadev2024rrestimation} shows that a learned model can beat a hand-coded peak counter, especially on noisy or irregular signals. Even simpler models like Random Forest and Gradient Boosting can smooth out single-frame errors if they are given a few well chosen features. This project adds a machine learning layer for exactly that reason, but sticks to tree-based ensemble methods that are fast to train and easy to inspect, rather than deep networks that need large labelled datasets and GPUs.
+
+	\item \textbf{Honest reporting matters.} Almost every survey paper flags the same concern: many published systems are tested only in controlled conditions and the accuracy numbers look much worse in real deployments. This project takes that warning seriously. Every output is labelled with its source and confidence level, the dashboard clearly states that the status flags are rule based and not a clinical diagnosis, and the limitations are stated upfront in this report rather than buried in a footnote.
+\end{enumerate}

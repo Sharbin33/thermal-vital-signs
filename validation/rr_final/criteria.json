@@ -1,0 +1,9 @@
+{
+ "status": "APPROVED",
+ "note": "Criteria text set by the author 2026-11-26 (Stage 3 follow-up). Approved by the author 2026-11-26 (text unchanged).",
+ "criteria": {
+  "C1_normal_MAE_below_baseline": {"desc": "confirmatory normal-breathing clips: MAE < leave-one-out-mean baseline MAE", "min_n_with_label": 8, "min_n_readings": 8},
+  "C2_paced_within_2bpm": {"desc": "at least 5 of the 10 confirmatory paced clips (9 at 20 bpm, 1 at 12 bpm) within 2 bpm of their pacer rate; no reading = miss. A pass shows agreement near 20 bpm only, not that the estimator follows changes in rate.", "min_count": 5, "n_expected": 10},
+  "C3_normal_subject_perm_p_below": {"desc": "confirmatory normal-breathing clips ALONE: Spearman rho > 0 with subject-level permutation p < alpha; paced clips not pooled", "alpha": 0.05, "min_subjects": 8}
+ }
+}

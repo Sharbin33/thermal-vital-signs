@@ -1,0 +1,64 @@
+\chapter{PROBLEM FORMULATION AND PROPOSED WORK} % Main chapter title
+\label{ChapterProblemFormulation} % For referencing the chapter elsewhere, use \ref{ChapterProblemFormulation}
+
+\PageGuideline{2--3}
+
+\section{Introduction}
+
+The literature review in the previous chapter showed that contactless vital sign monitoring using thermal cameras is a well studied research topic with clear practical value. At the same time, the review also exposed a gap: most published systems either focus on temperature alone or on breathing rate alone, and very few wrap both capabilities into a single pipeline that a non-technical user can run through a web browser. The papers that do combine both modalities tend to need specialised hardware (dual cameras, MWIR sensors, FPGAs) or large labelled datasets that are not publicly available. This chapter spells out the exact problem this project sets out to solve and describes the proposed solution at a high level.
+
+
+\section{Problem Statement}
+
+Hospital triage desks, airport health checkpoints, and public event entry gates all face the same practical problem. They need to screen a steady stream of people for two things: elevated body temperature and abnormal breathing rate. The standard way to measure temperature is a contact thermometer, and the standard way to measure breathing rate is either a chest strap or manual counting by a clinician. Both methods require physical contact or close proximity, both take time, and both carry a risk of cross contamination when shared instruments are reused across patients.
+
+The question this project addresses is: can a single low-cost thermal camera, combined with open-source computer vision and lightweight machine learning, deliver a usable first-pass reading of both body temperature and breathing rate through a simple web interface, without touching the subject at all?
+
+The answer the project aims to demonstrate is yes, with clearly stated accuracy bounds and honest caveats about what the system can and cannot do.
+
+
+\section{Objectives}
+
+The objectives are broken down into six concrete deliverables.
+
+\begin{enumerate}
+	\item A \textbf{face segmentation and ROI extraction module} that takes a grayscale thermal image, finds the face contour using adaptive thresholding and morphological filtering, and marks out the forehead band (5 to 22 percent of the face height, 25 to 75 percent of the face width) and the inner canthus band (22 to 42 percent of the face height, 38 to 62 percent of the face width). Both ROI masks are computed as the intersection of the rectangular band with the actual skin mask, so that hair, glasses, and background pixels are excluded.
+
+	\item A \textbf{temperature calibration module} that maps pixel intensity to skin surface temperature through a linear scale tied to the camera's operating range (20 to 40 degrees Celsius), and then converts skin temperature to estimated oral core temperature using the regression coefficients from the UCI Infrared Thermography dataset (slope 0.2508, intercept 28.308).
+
+	\item A \textbf{respiratory rate estimation module} that processes a thermal video clip, tracks the nasal ROI using MediaPipe Face Mesh landmarks (landmark 4 for the nose tip and landmark 13 for the upper lip), extracts the mean pixel intensity per frame, normalises the signal, applies a Butterworth bandpass filter (0.1 to 0.5 Hz), and counts breathing peaks.
+
+	\item A \textbf{machine learning respiratory rate module} that extracts six features (peak count, peak-based BPM, inter-peak interval BPM, spectral BPM from Fast Fourier Transform, signal standard deviation, and ROI detection rate) and feeds them into four trained regressors: Random Forest, Gradient Boosting, XGBoost, and a voting ensemble.
+
+	\item A \textbf{status flagging module} that takes the calibrated temperature and the breathing rate, compares them against standard medical thresholds (fever bands and respiratory rate bands), and produces a combined status label with an action recommendation.
+
+	\item A \textbf{Flask REST API and web dashboard} that ties all the above modules together and lets a user upload an image or video, see the annotated results, inspect the processing pipeline, and read the status flags, all from a standard web browser.
+\end{enumerate}
+
+
+\section{Proposed Work}
+
+The proposed system has two parallel pipelines feeding into a shared status evaluation layer, with a web front-end on top. The high-level flow is as follows.
+
+When the user uploads a \textbf{thermal image}, the system runs the temperature pipeline:
+\begin{itemize}
+	\item Load the image and convert to grayscale if needed.
+	\item Compute a binary mask by thresholding at 70 percent of the image's own intensity range.
+	\item Clean the mask with morphological open and close operations using an elliptical kernel.
+	\item Find the largest contour and treat it as the face and neck region.
+	\item Cut out the forehead and inner canthus sub-ROIs as described in the objectives.
+	\item Map masked pixel values to temperature and apply the UCI calibration.
+	\item Feed the calibrated temperature into the status flagger.
+	\item Return the annotated image, the temperature readings, and the status flags to the dashboard.
+\end{itemize}
+
+When the user uploads a \textbf{thermal video}, the system runs both the temperature pipeline (on sampled frames) and the respiratory rate pipeline:
+\begin{itemize}
+	\item Decode the video frame by frame.
+	\item For temperature: sample a set of evenly spaced frames, run the temperature pipeline on each, and average the results.
+	\item For breathing rate: track the nasal ROI across all frames, extract the intensity signal, filter it, count peaks, and run the ML models.
+	\item Feed both the temperature and the breathing rate into the status flagger.
+	\item Return the breathing waveform, the model predictions, the temperature readings, and the combined status to the dashboard.
+\end{itemize}
+
+The entire system runs locally on the user's machine. There is no cloud dependency, no login, and no data leaves the laptop. This makes the system suitable for use in settings where patient data privacy is a concern.

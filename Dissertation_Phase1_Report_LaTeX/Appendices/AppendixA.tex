@@ -1,0 +1,138 @@
+% Appendix A
+
+\chapter{Project Code Listings} % Main appendix title
+\label{AppendixA} % For referencing this appendix elsewhere, use \ref{AppendixA}
+
+This appendix contains the key Python source files that make up the processing core of the system. The full source code, including the Flask server and the web dashboard, is available in the project repository.
+
+
+\section{Temperature Calibration Parameters}
+
+The calibration parameters stored in \texttt{calibration\_params.json} are reproduced below for reference.
+
+\begin{lstlisting}[language=Python, caption={Calibration Parameters (JSON)}, label={lst:calibparams}]
+{
+  "model_type": "linear_regression",
+  "dataset": "UCI Infrared Thermography Temperature Dataset (ID 925)",
+  "dataset_source": "Wang et al. (2021), 1020 subjects",
+  "n_samples": 1018,
+  "slope": 0.2508,
+  "intercept": 28.308,
+  "mae_celsius": 0.236,
+  "r_squared": 0.190,
+  "correlation": 0.436
+}
+\end{lstlisting}
+
+
+\section{Status Flagging Logic}
+
+The rule-based status evaluation function from \texttt{status\_flagger.py} is listed below.
+
+\begin{lstlisting}[language=Python, caption={Status Flagger -- evaluate\_vitals\_status()}, label={lst:statusflagger}]
+def evaluate_vitals_status(temp_c, rr_bpm=None):
+    res = {
+        "panel_label": "Rule-Based Status Flags (not a diagnosis)",
+        "temp_category": "Unknown",
+        "temp_flag": "unknown",
+        "rr_category": "Not Measured",
+        "rr_flag": "not_measured",
+        "overall_status": "Vitals evaluation incomplete.",
+        "action_recommendation": "Perform complete vital sign measurement."
+    }
+
+    # Temperature evaluation
+    if temp_c is not None:
+        if temp_c < 35.0:
+            res["temp_category"] = "Hypothermia"
+            res["temp_flag"] = "critical"
+        elif temp_c < 37.5:
+            res["temp_category"] = "Normal Temperature"
+            res["temp_flag"] = "normal"
+        elif temp_c <= 38.0:
+            res["temp_category"] = "Low-Grade Fever"
+            res["temp_flag"] = "warning"
+        elif temp_c <= 39.0:
+            res["temp_category"] = "Moderate Fever"
+            res["temp_flag"] = "warning"
+        else:
+            res["temp_category"] = "High Fever"
+            res["temp_flag"] = "critical"
+
+    # Respiration evaluation
+    if rr_bpm is not None:
+        if rr_bpm < 12:
+            res["rr_category"] = "Bradypnea (<12 bpm)"
+            res["rr_flag"] = "warning"
+        elif rr_bpm <= 20:
+            res["rr_category"] = "Normal Respiration (12-20 bpm)"
+            res["rr_flag"] = "normal"
+        else:
+            res["rr_category"] = "Tachypnea (>20 bpm)"
+            res["rr_flag"] = "warning"
+
+    # Overall combination
+    t_flag = res["temp_flag"]
+    r_flag = res["rr_flag"]
+
+    if t_flag == "critical" or r_flag == "critical":
+        res["overall_status"] = "CRITICAL"
+        res["action_recommendation"] = "Seek immediate clinical evaluation."
+    elif t_flag == "warning" or r_flag == "warning":
+        res["overall_status"] = "ELEVATED RISK"
+        res["action_recommendation"] = "Re-assess vitals in 15 minutes."
+    elif t_flag == "normal" and (r_flag == "normal" or r_flag == "not_measured"):
+        res["overall_status"] = "NORMAL"
+        res["action_recommendation"] = "Vitals are within expected ranges."
+
+    return res
+\end{lstlisting}
+
+
+\section{ML Feature Extraction}
+
+The six features extracted from the breathing signal for machine learning inference are listed below with their definitions.
+
+\begin{table}[H]
+	\centering
+	\TableSetup
+	\caption{Signal Features for ML Respiratory Rate Models}
+	\label{tab:MLFeatures}
+	\begin{tabularx}{\textwidth}{|c|X|X|}
+		\hline
+		\textbf{Sl. No.} & \textbf{Feature Name} & \textbf{Definition} \\
+		\hline
+		1 & num\_peaks & Total number of peaks detected in the bandpass-filtered breathing signal \\
+		\hline
+		2 & peak\_bpm & Breathing rate computed as (num\_peaks / clip\_duration\_minutes) \\
+		\hline
+		3 & interval\_bpm & Breathing rate computed from the average time gap between consecutive peaks \\
+		\hline
+		4 & spectral\_bpm & Breathing rate from the dominant frequency peak in the FFT power spectrum \\
+		\hline
+		5 & signal\_std & Standard deviation of the filtered signal, reflecting signal strength \\
+		\hline
+		6 & roi\_detection\_rate & Fraction of video frames where the nasal ROI was successfully located \\
+		\hline
+	\end{tabularx}
+\end{table}
+
+
+\section{Software Dependencies}
+
+The complete list of Python package dependencies from \texttt{requirements.txt} is listed below.
+
+\begin{lstlisting}[language=Python, caption={requirements.txt}, label={lst:requirements}]
+flask
+flask-cors
+opencv-python==4.11.0.86
+numpy<2
+scipy
+scikit-learn
+pandas
+joblib
+xgboost
+mediapipe==0.10.14
+PyWavelets          # optional: CWT respiratory-rate method (degrades gracefully if missing)
+pytest
+\end{lstlisting}

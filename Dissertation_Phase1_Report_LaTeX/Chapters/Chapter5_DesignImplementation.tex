@@ -1,0 +1,72 @@
+\chapter{SYSTEM DESIGN AND IMPLEMENTATION} % Main chapter title
+\label{ChapterDesignImplementation} % For referencing the chapter elsewhere, use \ref{ChapterDesignImplementation}
+
+\PageGuideline{5--6}
+
+The proposed framework aims to estimate body temperature and respiratory rate from a person's face using an unobtrusive, contactless approach with a thermal camera. This requires processing a single or a sequence of thermal images or videos, as well as integrating many processing tasks (such as temperature estimation, respiratory rate calculation, etc.) into one unified framework. The entire framework is implemented as an organized collection of modules so that body temperature estimation and respiratory rate estimation can be run in parallel yet within the same architecture.
+
+\section{Architecture of the Proposed System}
+
+Thermal images or videos captured using a thermal camera are used as the input to the system. The input frames are preprocessed to remove noise and enhance image quality. Facial regions are detected, and relevant ROIs are extracted. The forehead and inner-canthal regions are chosen for temperature estimation, while the nasal region is selected for respiratory rate estimation.
+
+For temperature estimation, the intensity values in the selected ROIs are converted to temperatures using the implemented calibration. The average ROI temperature is compared with a set threshold to flag the subject as a fever case. For respiratory rate estimation, the mean intensity value of the nasal region across a sequence of thermal frames is tracked to generate a respiratory time series signal. The signal is normalized using Z-score normalization, and filtered using a Butterworth band pass filter with cutoffs of 0.1 and 0.5 Hz. Then, the filtered signal is used as input to four types of respiratory rate estimation: (1) peak detection (2) autocorrelation (3) Welch power spectral density, and (4) continuous wavelet transform.
+
+The final estimated output is determined by considering the median of the estimates given by these methods. The level of agreement between these methods is also determined to give a confidence rating for the final respiratory rate estimate. Parallel to this, Random Forest, Gradient Boosted Trees, XGBoost, and an ensemble are implemented as four machine learning approaches for estimating respiratory rate, and the results of these models are compared using MAE, RMSE, and $R^2$.
+
+The major components of the proposed framework architecture are as follows:
+
+\begin{enumerate}
+    \item Thermal image/video input.
+    \item Thermal frame preprocessing.
+    \item Face detection and ROI selection.
+    \item Body temperature estimation, and fever flagging.
+    \item Nasal thermal signal selection.
+    \item Respiratory signal normalization and filtering.
+    \item Multi-method respiratory rate estimation.
+    \item Machine learning-based respiratory rate prediction.
+    \item Consensus and confidence in final estimate.
+    \item Web-based output.
+\end{enumerate}
+
+The thermal video is fed as input to the preprocessing module, and each frame is extracted and preprocessed. Facial landmarks are identified, and are used to find forehead, inner canthal, face/neck, and nasal ROIs. The temperature and respiratory rate modules then take the relevant ROIs as input.
+
+\section{Implementation}
+
+The proposed framework is implemented in Python using libraries for image processing, signal processing, machine learning, and web development. All the important modules are connected together using a Flask application which implements the web-based real-time monitoring dashboard.
+
+Below, the important modules of implementation are explained in more detail.
+
+\subsection{Thermal Image Processing}
+
+Each thermal frame is processed using image processing techniques to obtain the relevant facial ROI. Face and region detection is carried out to obtain the relevant facial regions for processing. The forehead and inner canthal regions are selected for temperature estimation, while the nasal region is chosen for respiratory rate estimation.
+
+\subsection{Temperature Estimation Module}
+
+The temperature module takes the average temperature value of the chosen ROIs for temperature estimation. Pixel intensity values are converted to temperatures in the implemented calibration. The average temperature is compared with the threshold value of 37.5 $^{\circ}$C for fever flagging, and the estimated temperature value and fever status are displayed in the dashboard.
+
+\subsection{Respiratory Signal Processing}
+
+The facial landmarks are used to select the nasal ROI in each thermal frame for respiratory rate estimation. The mean thermal intensity of the nasal ROI is tracked across the video to generate a respiratory time series. Z-score normalization is carried out, followed by a Butterworth band pass filter between 0.1 and 0.5 Hz. The filtered signal is fed as input to four different types of respiratory rate estimation methods. Peaks in the signal are identified in the first method of peak detection. The second method finds the maximum value of autocorrelation for the same signal to determine respiratory rate. Welch power spectral density is used to determine the maximum frequency of the signal in the third approach, and continuous wavelet transform (CWT) is implemented for time-frequency domain respiratory rate estimation.
+
+\subsection{Machine Learning Module}
+
+The machine learning module offers another approach for respiratory rate estimation. Random Forest, Gradient Boosted Trees, and XGBoost models are implemented as the first three approaches, and an ensemble of the first three models is implemented as the fourth approach for comparison. MAE, RMSE, and $R^2$ metrics are reported for each of these approaches.
+
+\subsection{Consensus and Confidence Module}
+
+The four respiratory rate estimates from the implemented signal processing methods are combined by taking the median of these four estimates, as follows:
+
+\begin{equation}
+RR_{\mathrm{consensus}} =
+\operatorname{median}(RR_1,RR_2,\ldots,RR_n),
+\end{equation}
+
+where $RR_i$ is the respiratory rate estimated by each method of the four implemented ones.
+
+The confidence in the final estimate is determined by the level of agreement among the four methods, with a higher confidence rating if the four estimates are all close to the same value, and a lower confidence level when one or more estimates differs from the others.
+
+\subsection{Web Dashboard}
+
+A Flask web application is implemented to run all modules together and display important information on a dashboard for real-time monitoring. The dashboard displays the thermal input, selected ROIs, estimated temperature, flag for fever, respiratory rate estimates from the four signal processing approaches, respiratory rate estimates from the four machine learning models, the consensus respiratory rate value, and the confidence level in the final estimate. Furthermore, the dashboard integrates a dedicated benchmarking and history tracking viewer, which dynamically tracks model improvements over time and renders a clinical confusion matrix (along with Accuracy, Macro F1, and Weighted F1 metrics) to evaluate the clinical classification performance of selected models.
+
+The implementation is organized into independent modules for ease of use and maintenance. The major modules are the Flask application, thermal analysis module, respiratory rate processing module, multi-method respiratory signal processing module, machine learning module, calibration module, and status flagging module. This modular structure allows individual processing components to be tested and modified independently while maintaining their integration within the complete monitoring system.

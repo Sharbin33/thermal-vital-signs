@@ -1,0 +1,83 @@
+\chapter{INTRODUCTION} % Main chapter title
+\label{ChapterIntroduction} % For referencing the chapter elsewhere, use \ref{ChapterIntroduction}
+
+\PageGuideline{3--5}
+
+\section{Introduction}
+
+Every time a person walks up to a hospital reception, a nurse picks up a contact thermometer, wipes it, sticks it in the patient's mouth or under the arm, waits half a minute, writes down the number, and then repeats the same steps for the next person in line. When hundreds of people need screening in a short span, as happens during flu outbreaks or pandemic situations, this touching-and-waiting loop slows everything down and adds a small but real chance that the thermometer carries germs from one person to the next. The same problem shows up in a different shape when a clinician wants to watch how fast a patient is breathing: a chest strap or a nasal cannula has to be attached, which is uncomfortable for the patient and impractical for quick walk-through checks.
+
+Thermal cameras offer a way around both problems. A thermal camera captures how much heat an object gives off, producing an image where brighter spots correspond to hotter surfaces. Because the human face radiates heat in a pattern that is tightly linked to the blood flow underneath the skin, a thermal image of a face carries enough information to get a rough but useful temperature reading. If the camera records video instead of a single snapshot, the tiny temperature flicker near the nostrils, caused by warm exhaled air alternating with cooler inhaled air, can be tracked frame by frame to count breathing cycles.
+
+The idea is not new. Researchers have been experimenting with fever screening at airports and hospitals since at least 2003, when the SARS outbreak pushed governments to install thermal scanners at border checkpoints \cite{wang2021infrared}. What has changed in recent years is that off-the-shelf thermal cameras have become cheaper, computer vision libraries like OpenCV have become more capable, and lightweight machine learning tools like scikit-learn and XGBoost can now run comfortably on a mid-range laptop. Bringing these three pieces together makes it possible to build a contactless screening tool that sits on ordinary hardware and gives results in seconds rather than minutes.
+
+This project takes that idea and turns it into a working end-to-end system. A user uploads a thermal image or a short thermal video clip through a web dashboard. If it is an image, the system finds the face, carves out the forehead and the inner eye corner regions, reads the skin temperature from those patches, converts the skin reading to an estimated oral temperature using a calibration equation, and flags whether the reading falls in the fever range. If it is a video, the system also tracks the nostril area frame by frame, builds a breathing waveform, filters out noise, counts peaks, and reports the breathing rate in breaths per minute. Four trained regression models give a parallel machine learning estimate that can be compared against the signal processing output. A rule based module then puts all the numbers together and produces a simple status label: normal, elevated risk, or critical.
+
+None of this replaces a proper clinical checkup. The calibration relies on a dataset collected under controlled conditions, and the breathing rate tracking has so far been tested only on synthetic video. The system is honest about these limits and labels every output with the right caveats. What it does offer is a fast, touch-free first pass that can point out who might need a closer look.
+
+
+\section{Background and Motivation}
+
+Three things pushed this project forward. The first is the infection control concern that came into sharp focus during the COVID-19 pandemic. Every time a healthcare worker touches a patient with a thermometer, there is a tiny window for cross contamination \cite{alqahtani2022aienabled}. When the throughput target is hundreds of people per hour, as it is at a busy airport gate or a festival entrance, even that tiny window adds up. A camera mounted on a tripod two metres away removes that contact entirely.
+
+The second push comes from respiratory monitoring. Breathing rate is one of the four classical vital signs, along with temperature, pulse, and blood pressure, yet it is the one most often skipped in routine triage because attaching a sensor takes time and the patient has to stay still. Studies have shown that an abnormal breathing rate is a strong early warning of clinical deterioration \cite{pereira2023thermalcontinuous}, but the warning is only useful if the rate is actually measured. A thermal camera can pick up the breathing signal without any wires or straps, making it practical to measure respiratory rate as part of a quick walk-through screening.
+
+The third push is practical. Good thermal cameras used to cost as much as a small car. Today a FLIR Lepton module or a similar sensor can be bought for a few hundred dollars, and smartphone manufacturers have started embedding thermal sensors directly into handsets. At the same time, open source tools for image processing and machine learning have matured to the point where a single developer can build a working pipeline in weeks rather than months. The gap between the research literature and a working field tool has narrowed, and this project tries to bridge what remains of that gap.
+
+
+\section{Objective}
+
+The overall aim of this project is to build a self contained, locally deployable system that reads body temperature and breathing rate from thermal camera data without touching the subject. The specific objectives are listed below.
+
+\begin{enumerate}
+	\item Build a computer vision pipeline that takes a single thermal image as input, segments the face and neck region, extracts the forehead and inner canthus sub-regions, and outputs a calibrated oral temperature estimate together with a fever or no-fever label.
+	\item Build a respiratory rate estimation pipeline that takes a short thermal video clip, tracks the nostril region across frames, filters the resulting intensity signal, and reports the breathing rate in breaths per minute using both signal processing and machine learning approaches.
+	\item Train and evaluate four regression models, Random Forest, Gradient Boosting, XGBoost, and a voting ensemble, on signal features extracted from labelled thermal breathing videos, and compare their output against the signal processing estimate.
+	\item Build a rule based status flagging module that combines the temperature and breathing rate readings and labels the overall status using standard clinical cutoffs.
+	\item Wrap the entire pipeline behind a Flask REST API and present the results on a browser based dashboard that shows annotated images, breathing waveforms, model predictions, and status flags.
+	\item Test the temperature pipeline on the UCI Infrared Thermography dataset and the respiratory pipeline on synthetic thermal video, and report the error figures honestly.
+\end{enumerate}
+
+
+\section{Delimitation of Research}
+
+This project does not attempt to do everything. The boundaries are drawn clearly and listed here so that the reader knows what is inside the scope and what is not.
+
+\begin{itemize}
+	\item The system works with pre-recorded thermal images and video files. It does not handle a live camera feed in real time, though extending it to do so would be straightforward engineering work.
+	\item The temperature calibration is tied to one public dataset, the UCI Infrared Thermography Temperature Dataset \cite{wang2021infrared}. Applying the same calibration numbers to a different thermal camera model or a different imaging distance will shift the accuracy.
+	\item The respiratory rate pipeline has been validated only on synthetic thermal video where the ground truth breathing rate is known by construction. Testing on real human thermal video with hand-counted breaths is left for Phase 2.
+	\item Blood oxygen saturation (SpO2) is not measured. Thermal cameras detect heat radiation in the 8 to 14 micrometre band, which does not carry any information about haemoglobin oxygen levels. SpO2 measurement needs visible or near-infrared light at 660 nm and 940 nm, which is a completely different sensing modality.
+	\item Heart rate estimation through remote photoplethysmography (rPPG) is not attempted either. rPPG works with visible light cameras, not thermal cameras, because it depends on detecting the colour change in the skin caused by pulsating blood.
+	\item The status flagging module uses fixed threshold rules, not a trained classifier. It does not make diagnostic claims.
+\end{itemize}
+
+
+\section{Benefits of Research}
+
+If developed further and validated on a larger and more varied dataset, a system like this could be useful in several practical situations.
+
+\begin{itemize}
+	\item \textbf{Mass fever screening.} Airports, stadiums, factories, and schools could use a mounted thermal camera to flag individuals with elevated temperature as they walk past, without making anyone stop and wait for a contact thermometer reading.
+	\item \textbf{Infection control.} Removing the need to touch patients with shared devices lowers the chance of cross contamination, which matters most during outbreaks of respiratory diseases.
+	\item \textbf{Continuous respiratory monitoring.} In a hospital ward, a ceiling-mounted thermal camera could track breathing rate overnight without attaching anything to the patient, giving nurses an automatic alert if the rate drops or spikes.
+	\item \textbf{Low resource settings.} A basic thermal sensor and a laptop running the Python pipeline could provide a rough screening capability in field clinics where expensive clinical monitors are not available.
+	\item \textbf{Triage support.} The combined temperature and breathing rate reading can help triage staff decide who needs immediate attention and who can safely wait.
+\end{itemize}
+
+
+\section{Report Outline}
+
+The rest of this report is organised as follows.
+
+\textbf{Chapter~\ref{ChapterLiteratureSurvey} -- Literature Survey} reviews fifteen published papers covering thermal fever screening, contactless respiratory rate estimation, and related camera-based vital sign monitoring work. A summary table captures the method, findings, and gaps of each paper, and an inference section pulls out the themes that shaped the design decisions in this project.
+
+\textbf{Chapter~\ref{ChapterProblemFormulation} -- Problem Formulation and Proposed Work} states the problem formally, lists the specific objectives, and describes the proposed pipeline at a high level.
+
+\textbf{Chapter~\ref{ChapterMethodology} -- Methodology} walks through the implementation strategy step by step, covering the segmentation, calibration, signal processing, and machine learning stages. It also lists the software tools and libraries used and states the expected performance metrics.
+
+\textbf{Chapter~\ref{ChapterDesignImplementation} -- System Design and Implementation} describes the code architecture, the Flask API endpoints, the dashboard front-end, and how the pieces fit together.
+
+\textbf{Chapter~\ref{ChapterResults} -- Results and Discussion} presents the calibration accuracy on the UCI dataset, the breathing rate estimation error on synthetic video, the machine learning model scores, and a frank discussion of the limitations.
+
+\textbf{Chapter~\ref{ChapterConclusion} -- Conclusion and Future Scope} summarises what was built, what works, what does not, and what the next steps should be.
