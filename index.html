@@ -1227,7 +1227,7 @@
             
             // Debug Panel: the still image when one was analysed in debug mode, else the video's sampled frame
             if (isDebug && data.images) {
-                renderDebugPanel(data, 'Debug view of the uploaded still image.');
+                renderDebugPanel(data, data.demo ? 'Debug view of the synthetic demo image.' : 'Debug view of the uploaded still image.');
             } else if (isDebug && videoData && videoData.debug_frame) {
                 renderDebugPanel(videoData.debug_frame, videoData.debug_frame.note);
             } else {

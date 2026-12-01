@@ -28,7 +28,7 @@ data set/
 .DS_Store
 Thumbs.db
 
-result/
+/result/
 
 # Local pointer to the (large, private) dataset
 DATASET_LOCATION.md

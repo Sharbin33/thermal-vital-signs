@@ -7,6 +7,13 @@
 - **CPU and time:** a 30-60 s video takes roughly 10-60 s of CPU time on 1-2 cores. The server must allow long requests (the image uses a 300 s timeout).
 - **Disk:** about 2 GB for the image. Uploads are written to the system temp folder and deleted after each analysis; nothing else is written.
 
+## Free option: static demo (GitHub Pages or any static host)
+A static host cannot run Python, so it cannot analyse uploads. Instead, `docs/` holds a server-free copy of the dashboard:
+- `python build_static_demo.py` runs the real app once, locally, on the two synthetic sample files and saves its JSON responses in `docs/static_api/`.
+- `docs/index.html` is the normal dashboard plus a small script that answers the page's API calls from those files. A banner says it is a static demo; uploads show a message pointing to the full app.
+- **Publish on GitHub Pages:** repository **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/docs` → Save**. The site appears at `https://<user>.github.io/<repo>/` after a minute or two.
+- Re-run `python build_static_demo.py` and commit `docs/` whenever the app or the page changes.
+
 ## Build and run with Docker (any Docker host)
 ```bash
 docker build -t thermal-vital-signs .
@@ -40,8 +47,8 @@ No secrets or API keys are needed.
 - **Cost and abuse:** anyone can send large or many files. The upload limit and one-worker setup cap the damage, but a busy page will be slow. There is no login or rate limit.
 - **Availability:** free tiers usually sleep when idle; the first visit after a pause can take a minute.
 
-## Example: Hugging Face Spaces (free CPU tier)
-At the time of writing, a free "CPU basic" Space has enough memory (well above 2 GB) and runs this Dockerfile unchanged. Steps:
+## Example: Hugging Face Spaces (Docker)
+A Docker Space runs this Dockerfile unchanged, but Docker Spaces may need paid hardware (check the current pricing; only static Spaces were free when this was written). For a free link, use the static demo above. Steps:
 1. Create a Hugging Face account and a new **Space**: SDK **Docker**, template **Blank**, hardware **CPU basic (free)**, visibility **Public**.
 2. The Space's `README.md` must start with this header (the Space reads its settings from it):
    ```yaml
