@@ -50,5 +50,21 @@ def generate_thermal_video(output_path="sample_thermal_video.mp4", duration_sec=
     print(f"  Ground Truth Respiration: {target_rr_bpm} breaths/min ({rr_freq_hz} Hz)")
     print(f"  Ground Truth Pulse: {target_pulse_bpm} beats/min ({pulse_freq_hz} Hz)")
 
+def generate_thermal_image(output_path="sample_thermal_image.png", seed=0):
+    """One still frame of the same synthetic scene (no real person): a demo/test image."""
+    height, width = 480, 640
+    frame = np.ones((height, width), dtype=np.uint8) * 50
+    cv2.ellipse(frame, (320, 240), (120, 160), 0, 0, 360, 190, -1)
+    cv2.rectangle(frame, (250, 120), (390, 160), 200, -1)
+    cv2.rectangle(frame, (290, 250), (350, 290), 210, -1)
+    noise = np.random.default_rng(seed).normal(0, 2.0, (height, width)).astype(np.int16)
+    cv2.imwrite(output_path, np.clip(frame.astype(np.int16) + noise, 0, 255).astype(np.uint8))
+    print(f"Generated synthetic thermal image: {output_path}")
+
+
 if __name__ == "__main__":
-    generate_thermal_video()
+    import sys
+    if "--image" in sys.argv:
+        generate_thermal_image()
+    else:
+        generate_thermal_video()

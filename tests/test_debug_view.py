@@ -10,7 +10,7 @@ sys.path.insert(0, ROOT)
 import thermal_analysis as T  # noqa: E402
 
 VIDEO = os.path.join(ROOT, "sample_thermal_video.mp4")
-IMAGE = os.path.join(ROOT, "Contactless-Vital-Sign-Mearuremet-main", "Thermal Photos", "101_1_2_2_169_2_1.png")
+IMAGE = os.path.join(ROOT, "sample_thermal_image.png")   # synthetic (generate_test_thermal_video.py --image)
 
 
 def _page():

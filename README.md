@@ -104,15 +104,17 @@ Dashboard: upload a video, or pick one from the **Thermal Videos dataset** dropd
 
 ## Setup & Running
 
-1. **Install dependencies:**
+1. **Install dependencies** (Python 3.10, ideally in a virtual environment):
 ```bash
 pip install -r requirements.txt
 ```
 
-2. **Start the API:**
+2. **Start the app:**
 ```bash
 python app.py
 ```
 
-3. **Open the Dashboard:**
-Open `index.html` directly in your web browser.
+3. **Open the dashboard:** go to http://127.0.0.1:5051 in your browser. The page is served by the app; opening `index.html` as a file does not work.
+
+- **Demo guide:** `LOCAL_DEMO.md` has step-by-step instructions, the synthetic demo files (`sample_thermal_video.mp4`, `sample_thermal_image.png`) and what not to show.
+- **Deployment:** `DEPLOYMENT.md` covers the Docker image, its memory needs and the risks of a public upload page.

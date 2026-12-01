@@ -316,16 +316,17 @@ def analyze_thermal_frame(thermal_image, debug=False, source_name="frame", prev_
     except Exception as e:
         return {"error": str(e)}
 
-def analyze_single_image(image_path, debug=False):
+def analyze_single_image(image_path, debug=False, save_annotated=False):
     try:
         thermal_image = cv2.imread(image_path)
         if thermal_image is None:
-            return {"error": f"Could not read image at {image_path}"}
-        
+            return {"error": "Could not read the image file"}
+
         res = analyze_thermal_frame(thermal_image, debug=debug, source_name=image_path)
-        
-        # Save annotated image for disk inspection if successful
-        if "annotated_image" in res or (debug and "images" in res):
+
+        # Optionally save the annotated image for disk inspection (off by default: the web app must
+        # not persist anything derived from an upload)
+        if save_annotated and ("annotated_image" in res or (debug and "images" in res)):
             out_path = f"result_{image_path.split('/')[-1].split(chr(92))[-1]}"
             # Annotate saved file if cv2 image was produced
             annotated_img_b64 = res.get("annotated_image") or res.get("images", {}).get("annotated_result")
@@ -489,7 +490,7 @@ if __name__ == "__main__":
         print("-" * 95)
         for f in sorted(os.listdir('data set')):
             if f.lower().endswith(('.png', '.jpg', '.jpeg')):
-                res = analyze_single_image(os.path.join('data set', f))
+                res = analyze_single_image(os.path.join('data set', f), save_annotated=True)
                 if "error" in res:
                     print(f"{f:<30} | ERROR: {res['error']}")
                     continue

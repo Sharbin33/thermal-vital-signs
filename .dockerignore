@@ -1,0 +1,24 @@
+# Keep private and bulky local material out of the image
+.git
+private/
+result/
+uploads/
+data set/
+Thermal Videos/
+**/__pycache__/
+.pytest_cache/
+.venv/
+venv/
+env/
+*.zip
+result_*.png
+result_*.jpg
+*.mp4
+!sample_thermal_video.mp4
+15 papers/
+Dissertation_Phase1_Report_LaTeX/
+Contactless-Vital-Sign-Mearuremet-main/
+*.ipynb
+*.pptx
+.env
+.env.*

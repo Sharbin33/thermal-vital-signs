@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 from thermal_analysis import analyze_single_image, analyze_video_temperature
 from respiratory_rate import estimate_respiratory_rate
 from status_flagger import evaluate_vitals_status
@@ -10,14 +11,47 @@ from benchmark import load_benchmark_history
 from rr_primary_status import primary_block, INTENDED_USE, PEAK_COUNTER_LABEL, load_status
 import json
 import os
+import re
+import tempfile
 import uuid
 
-app = Flask(__name__)
-CORS(app)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-UPLOAD_FOLDER = 'uploads'
-if not os.path.exists(UPLOAD_FOLDER):
-    os.makedirs(UPLOAD_FOLDER)
+app = Flask(__name__)
+# Upload limit (default 100 MB); larger requests get a 413 JSON error before any processing.
+app.config["MAX_CONTENT_LENGTH"] = int(os.environ.get("MAX_UPLOAD_MB", "100")) * 1024 * 1024
+
+# CORS: the dashboard is served by this app (same origin), which needs no CORS headers.
+# Cross-origin access is off unless explicit origins are listed in ALLOWED_ORIGINS (comma-separated).
+_origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+if _origins:
+    CORS(app, origins=_origins)
+
+# Uploads go to a private temporary folder and are deleted as soon as each analysis ends.
+UPLOAD_FOLDER = os.path.join(tempfile.gettempdir(), "thermal_vitals_uploads")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+GENERIC_ERROR = "Analysis failed. Please check the file and try again."
+
+
+def _save_upload(file, ext):
+    """Save an uploaded file under a random name in the temporary upload folder; return its path."""
+    path = os.path.join(UPLOAD_FOLDER, f"{uuid.uuid4().hex}.{ext}")
+    file.save(path)
+    return path
+
+
+def _remove_quietly(path):
+    try:
+        if path and os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        app.logger.warning("could not delete temporary upload %s", path)
+
+
+def dataset_available():
+    """The bundled 'Thermal Videos' dataset is optional; its endpoints exist only when it is present."""
+    return os.path.isdir(DATASET_DIR)
 
 ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp', 'tif', 'tiff'}
 ALLOWED_VIDEO_EXTENSIONS = {'mp4', 'avi', 'mov', 'webm', 'mkv'}
@@ -28,7 +62,7 @@ def _get_extension(filename):
 
 @app.route('/', methods=['GET'])
 def index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory(BASE_DIR, 'index.html')
 
 @app.route('/health', methods=['GET'])
 def health():
@@ -58,6 +92,7 @@ def analyze_debug():
 @app.route('/api/analyze/video', methods=['POST'])
 def analyze_video():
     """Analyze a thermal video for fever, respiratory rate (signal + ML)."""
+    temp_path = None
     try:
         if 'video' not in request.files:
             return jsonify({"error": "No video file provided in request"}), 400
@@ -72,28 +107,30 @@ def analyze_video():
                 return jsonify({"error": f"Invalid file type: received an image file (.{ext}). Use the /api/analyze endpoint for image files, or upload a video (.mp4, .avi, .mov) to this endpoint."}), 400
             return jsonify({"error": f"Unsupported file type: .{ext}. Supported video formats: {', '.join(sorted(ALLOWED_VIDEO_EXTENSIONS))}"}), 400
             
-        temp_filename = f"{uuid.uuid4().hex}.{ext}"
-        temp_path = os.path.join(UPLOAD_FOLDER, temp_filename)
-        file.save(temp_path)
-        
+        temp_path = _save_upload(file, ext)
         debug_flag = request.args.get('debug', 'false').lower() == 'true'
-        try:
-            response_data = analyze_video_file(temp_path, file.filename, debug_flag)
-        finally:
-            if os.path.exists(temp_path):
-                os.remove(temp_path)
+        response_data = analyze_video_file(temp_path, file.filename, debug_flag)
         return jsonify(response_data), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except HTTPException:
+        raise            # e.g. 413 upload too large: handled by the error handlers below
+    except Exception:
+        app.logger.exception("video analysis failed")
+        return jsonify({"error": GENERIC_ERROR}), 500
+    finally:
+        _remove_quietly(temp_path)
 
 @app.route('/api/dataset/videos', methods=['GET'])
 def dataset_videos():
     """List the bundled 'Thermal Videos' dataset (with hand-counted labels where known)."""
+    if not dataset_available():
+        return jsonify({"error": "Dataset not available on this server"}), 404
     return jsonify(list_dataset_videos()), 200
 
 @app.route('/api/dataset/analyze/<name>', methods=['POST', 'GET'])
 def analyze_dataset_video(name):
     """Run the full fever + respiratory pipeline on one of the bundled dataset videos."""
+    if not dataset_available():
+        return jsonify({"error": "Dataset not available on this server"}), 404
     known = {v["filename"]: v for v in list_dataset_videos()}
     if name not in known:  # whitelist lookup also blocks path traversal
         return jsonify({"error": f"Unknown dataset video: {name}"}), 404
@@ -104,8 +141,9 @@ def analyze_dataset_video(name):
         metrics = load_metrics() or {}
         data["dataset_oof_prediction"] = (metrics.get("oof_predictions") or {}).get(name)
         return jsonify(data), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except Exception:
+        app.logger.exception("dataset video analysis failed")
+        return jsonify({"error": GENERIC_ERROR}), 500
 
 @app.route('/api/model/metrics', methods=['GET'])
 def model_metrics():
@@ -120,10 +158,15 @@ def benchmark_history():
     """Retrieve complete benchmark history tracking all improvement steps."""
     return jsonify(load_benchmark_history()), 200
 
+# Only the benchmark charts the dashboard shows; result/ also holds private local outputs.
+ALLOWED_RESULT_FILE = re.compile(r"^(confusion_matrix_[a-z0-9_]+|f1_score_comparison)\.png$")
+
 @app.route('/result/<path:filename>', methods=['GET'])
 def serve_result_file(filename):
-    """Serve confusion matrix charts and result assets."""
-    return send_from_directory('result', filename)
+    """Serve benchmark chart images (whitelisted names, top level of result/ only)."""
+    if not ALLOWED_RESULT_FILE.match(filename):
+        return jsonify({"error": "Forbidden or not found"}), 404
+    return send_from_directory(os.path.join(BASE_DIR, 'result'), filename)
 
 ALLOWED_MODEL_FILES = {"tuning_mae_bar.png", "tuning_pred_vs_ref.png"}
 
@@ -153,8 +196,9 @@ def model_tuning():
                 conclusion = content.split("## Honest conclusion")[1].split("![")[0].strip()
         data["honest_conclusion"] = conclusion
         return jsonify(data), 200
-    except Exception as e:
-        return jsonify({"available": False, "error": str(e)}), 500
+    except Exception:
+        app.logger.exception("tuning results unavailable")
+        return jsonify({"available": False, "error": GENERIC_ERROR}), 500
 
 def analyze_video_file(video_path, filename, debug_flag=False):
     """Shared video pipeline: respiratory rate (signal + ML + multi-method) and video temperature/fever."""
@@ -279,6 +323,7 @@ def analyze_video_file(video_path, filename, debug_flag=False):
     }
 
 def handle_analyze(req, debug):
+    temp_path = None
     try:
         if 'image' not in req.files:
             return jsonify({"error": "No image part in the request"}), 400
@@ -293,16 +338,10 @@ def handle_analyze(req, debug):
                 return jsonify({"error": f"Invalid file type: received a video file (.{ext}). Use the /api/analyze/video endpoint for video files, or upload an image (.png, .jpg, .jpeg) to this endpoint."}), 400
             return jsonify({"error": f"Unsupported file type: .{ext}. Supported image formats: {', '.join(sorted(ALLOWED_IMAGE_EXTENSIONS))}"}), 400
             
-        temp_filename = f"{uuid.uuid4().hex}.{ext}"
-        temp_path = os.path.join(UPLOAD_FOLDER, temp_filename)
-        
-        file.save(temp_path)
-        
+        temp_path = _save_upload(file, ext)
         result = analyze_single_image(temp_path, debug=debug)
-        
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
-            
+        _remove_quietly(temp_path)
+
         if "error" in result:
             return jsonify(result), 500
             
@@ -313,16 +352,28 @@ def handle_analyze(req, debug):
         result["status_flags"] = evaluate_vitals_status(temp_c, rr_bpm)
             
         return jsonify(result), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except HTTPException:
+        raise            # e.g. 413 upload too large: handled by the error handlers below
+    except Exception:
+        app.logger.exception("image analysis failed")
+        return jsonify({"error": GENERIC_ERROR}), 500
+    finally:
+        _remove_quietly(temp_path)
 
 @app.errorhandler(404)
 def not_found(e):
-    return jsonify(error=str(e)), 404
+    return jsonify(error="Not found"), 404
+
+@app.errorhandler(413)
+def too_large(e):
+    mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
+    return jsonify(error=f"File too large. The maximum upload size is {mb} MB."), 413
 
 @app.errorhandler(500)
 def server_error(e):
-    return jsonify(error=str(e)), 500
+    return jsonify(error=GENERIC_ERROR), 500
 
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=5051, debug=True)
+    # Local development server. Debug mode stays off unless FLASK_DEBUG=1 is set explicitly.
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5051")),
+            debug=os.environ.get("FLASK_DEBUG") == "1")

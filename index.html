@@ -282,6 +282,10 @@
             <p>Non-contact fever detection, respiratory rate (signal + ML) monitoring</p>
         </header>
 
+        <div id="privacyNotice" role="note" style="border:1px solid #b8860b; background:rgba(184,134,11,0.12); color:#f0d58c; border-radius:6px; padding:10px 14px; margin-bottom:16px;">
+            <strong>Research prototype.</strong> Do not upload videos of people without their consent. Uploaded files are processed in temporary storage and deleted after analysis. Not a medical device.
+        </div>
+
         <div id="errorBox" class="error-message"></div>
 
         <div class="panel">
@@ -299,7 +303,7 @@
                 </div>
             </div>
             
-            <div style="display: flex; gap: 10px; align-items: center; margin-top: 15px; flex-wrap: wrap;">
+            <div id="datasetRow" style="display: flex; gap: 10px; align-items: center; margin-top: 15px; flex-wrap: wrap;">
                 <label for="datasetSelect">&#128193; Or analyze a video from the <strong>Thermal Videos</strong> dataset:</label>
                 <select id="datasetSelect" style="background:#2a2a2a;color:var(--text-color);border:1px solid var(--border-color);border-radius:4px;padding:8px;min-width:230px;">
                     <option value="">Loading dataset...</option>
@@ -841,7 +845,8 @@
     </div>
 
     <script>
-        const API_BASE = 'http://127.0.0.1:5051';
+        // Same origin as the page: works locally (http://127.0.0.1:5051) and when deployed.
+        const API_BASE = '';
         
         const uploadArea = document.getElementById('uploadArea');
         const uploadVideoArea = document.getElementById('uploadVideoArea');
@@ -1308,6 +1313,11 @@
         async function loadDataset() {
             try {
                 const resp = await fetch(`${API_BASE}/api/dataset/videos`);
+                if (resp.status === 404) {
+                    // The optional Thermal Videos dataset is not on this server: hide the control.
+                    document.getElementById('datasetRow').style.display = 'none';
+                    throw new Error('dataset not available');
+                }
                 const vids = await resp.json();
                 datasetSelect.innerHTML = '<option value="">-- select a video --</option>' + vids.map(v =>
                     `<option value="${v.filename}">${v.filename}${v.label_bpm != null ? ` (counted: ${v.label_bpm} bpm)` : ''}</option>`).join('');
